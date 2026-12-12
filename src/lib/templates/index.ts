@@ -19,6 +19,7 @@ import { socialMediaCaptionsTemplate } from "./social-media-captions";
 import { newsletterDraftTemplate } from "./newsletter-draft";
 import { productDescriptionTemplate } from "./product-description";
 import { videoScriptOutlineTemplate } from "./video-script-outline";
+import { lectureNotesTemplate } from "./lecture-notes";
 import { otherTemplate } from "./other";
 
 export const TEMPLATES: Template[] = [
@@ -40,6 +41,7 @@ export const TEMPLATES: Template[] = [
   newsletterDraftTemplate,
   productDescriptionTemplate,
   videoScriptOutlineTemplate,
+  lectureNotesTemplate,
   otherTemplate,
 ];
 
