@@ -13,44 +13,36 @@ export default function AudioRecorder({
   onError,
   onBusyChange,
 }: AudioRecorderProps) {
-  const { status, startRecording, stopRecording, mediaBlobUrl, clearBlobUrl } =
-    useReactMediaRecorder({ audio: true });
+  async function handleStop(_blobUrl: string, blob: Blob) {
+    if (!blob || blob.size === 0) {
+      onError("Recording was empty. Please try again.");
+      return;
+    }
 
-  const isRecording = status === "recording";
-
-  async function handleStop() {
-    stopRecording();
     onBusyChange(true);
-
-    setTimeout(async () => {
-      if (!mediaBlobUrl) {
-        onError("Recording was too short or empty. Please try again.");
-        onBusyChange(false);
+    try {
+      const form = new FormData();
+      form.append("audio", blob, "recording.webm");
+      const res = await fetch("/api/transcribe", { method: "POST", body: form });
+      const json = await res.json();
+      if (!json.success) {
+        onError(json.error.message);
         return;
       }
-
-      try {
-        const blob = await fetch(mediaBlobUrl).then((r) => r.blob());
-        const form = new FormData();
-        form.append("audio", blob, "recording.webm");
-
-        const res = await fetch("/api/transcribe", { method: "POST", body: form });
-        const json = await res.json();
-
-        if (!json.success) {
-          onError(json.error.message);
-          return;
-        }
-
-        onTranscription(json.data.transcript);
-        clearBlobUrl();
-      } catch (err) {
-        onError(err instanceof Error ? err.message : "Transcription failed.");
-      } finally {
-        onBusyChange(false);
-      }
-    }, 400);
+      onTranscription(json.data.transcript);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "Transcription failed.");
+    } finally {
+      onBusyChange(false);
+    }
   }
+
+  const { status, startRecording, stopRecording } = useReactMediaRecorder({
+    audio: true,
+    onStop: handleStop,
+  });
+
+  const isRecording = status === "recording";
 
   return (
     <div className="mt-2 flex items-center gap-3">
@@ -65,7 +57,7 @@ export default function AudioRecorder({
       ) : (
         <button
           type="button"
-          onClick={handleStop}
+          onClick={stopRecording}
           className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
         >
           ⏹ Stop and transcribe

@@ -63,7 +63,8 @@ export default function RecordPage() {
     exportDocumentAsPdf({ output: result, template });
   }
 
-  const transcriptReady = transcript.trim().length >= 20;
+  const transcriptLength = transcript.trim().length;
+  const transcriptReady = transcriptLength >= 20;
   const otherReady = !isOther || otherDescription.trim().length >= 3;
   const canGenerate = transcriptReady && otherReady && !loading && !transcribing;
 
@@ -155,7 +156,9 @@ export default function RecordPage() {
           className="mt-3 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900"
         />
         <p className="mt-1 text-xs text-gray-500">
-          {transcript.trim().length} characters (min 20)
+          {transcriptReady
+            ? `${transcriptLength} characters - ready`
+            : `${transcriptLength} characters - need ${20 - transcriptLength} more`}
         </p>
       </div>
 
@@ -188,7 +191,7 @@ export default function RecordPage() {
               onClick={handleDownload}
               className="shrink-0 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
             >
-              ⬇ Download PDF
+              Download PDF
             </button>
           </div>
           <div className="mt-4 space-y-4">
@@ -207,4 +210,4 @@ export default function RecordPage() {
       )}
     </main>
   );
-}
+} 
